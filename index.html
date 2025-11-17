@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ping-Pong Tournament Games</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .summary {
+      font-weight: 600;
+      margin-bottom: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      background: #f9f9f9;
+    }
+    .game-list {
+      margin-top: 1rem;
+      max-height: 500px;
+      overflow-y: auto;
+      border-top: 1px solid #eee;
+      padding-top: 0.5rem;
+    }
+    .game-item {
+      margin: 0.15rem 0;
+      padding: 0.25rem 0.5rem;
+      font-family: "Consolas", "Fira Code", monospace;
+      border-radius: 4px;
+    }
+    .game-item.unique {
+      background: #e6ffe6;          /* light green */
+      border-left: 4px solid #2e8b57; /* darker green */
+    }
+    .game-item.non-unique {
+      background: #ffe6e6;           /* light red */
+      border-left: 4px solid #c0392b; /* darker red */
+    }
+  </style>
+</head>
+<body>
+  <h1>Ping-Pong Tournament Games</h1>
+
+  <div class="controls">
+    <span><strong>Players:</strong> 23</span>
+    <label>
+      <input type="checkbox" id="modeToggle" />
+      Show non-unique games (count both Player A vs B and Player B vs A)
+    </label>
+  </div>
+
+  <div class="summary" id="summary"></div>
+  <div class="game-list" id="games"></div>
+
+  <script>
+    const totalPlayers = 23;
+    const gamesContainer = document.getElementById("games");
+    const summary = document.getElementById("summary");
+    const modeToggle = document.getElementById("modeToggle");
+
+    function renderGames() {
+      gamesContainer.innerHTML = "";
+      let gameNumber = 0;
+
+      const showNonUnique = modeToggle.checked;
+
+      if (!showNonUnique) {
+        // UNIQUE GAMES: each pair once (i < j), green bars
+        for (let i = 1; i <= totalPlayers; i++) {
+          for (let j = i + 1; j <= totalPlayers; j++) {
+            gameNumber++;
+            const p = document.createElement("p");
+            p.className = "game-item unique";
+            p.textContent = `Game ${gameNumber}: Player ${i} vs Player ${j}.`;
+            gamesContainer.appendChild(p);
+          }
+        }
+        summary.textContent =
+          `Unique mode (green bars): With ${totalPlayers} players, there are ${gameNumber} unique games (each pair counted once).`;
+      } else {
+        // NON-UNIQUE GAMES: ordered pairs (i ≠ j), red bars
+        for (let i = 1; i <= totalPlayers; i++) {
+          for (let j = 1; j <= totalPlayers; j++) {
+            if (i === j) continue; // skip Player i vs Player i
+            gameNumber++;
+            const p = document.createElement("p");
+            p.className = "game-item non-unique";
+            p.textContent = `Game ${gameNumber}: Player ${i} vs Player ${j}.`;
+            gamesContainer.appendChild(p);
+          }
+        }
+        summary.textContent =
+          `Non-unique mode (red bars): With ${totalPlayers} players, there are ${gameNumber} ordered games (each pair counted twice: A vs B and B vs A).`;
+      }
+    }
+
+    // Re-render when the toggle is changed
+    modeToggle.addEventListener("change", renderGames);
+
+    // Initial render (starts in unique mode)
+    renderGames();
+  </script>
+</body>
+</html>
